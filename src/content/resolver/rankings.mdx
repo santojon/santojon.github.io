@@ -1,0 +1,69 @@
+---
+title: Rankings
+description: Preferences that only count for the order, and the score they give an item.
+order: 5
+---
+
+Added in 0.2.0. A condition in a filter decides what is in a view. A preference decides only
+where an item stands among those already in. A ranking is a list of preferences, each a condition
+with a weight, and it works as a sort key.
+
+```ts
+import { authoring, resolve } from "@santojon/resolver";
+
+const q = authoring(schema); // the schema of Getting started
+
+const nextRead = q.ranking(
+  q.prefer(q.field("pages", "lessThan", 300), 2),
+  q.prefer(q.field("genres", "has", "fiction")),
+);
+
+const request = q.request({
+  source: q.library(),
+  rankings: { nextRead },
+  sort: q.sort("nextRead"),
+  limit: 10,
+  viewId: "next",
+  seed: 1,
+  clock: { now: Date.now(), offsetMinutes: 0 },
+});
+
+resolve(request, snapshot).ids; // [1, 3, 2]
+```
+
+A sort key that is no sort definition, field or provider order is read as the ranking of that id.
+Rankings never change which items a result holds, only their order, best first.
+
+## The score
+
+`scoreOf(ranking, item, snapshot, clock)` gives an item's score as two numbers in points, from
+-1000 to 1000: the floor and the ceiling.
+
+```ts
+import { scoreOf } from "@santojon/resolver";
+
+scoreOf(nextRead, 3, snapshot, clock);
+// { floor: 333, ceiling: 1000, preferences: [
+//   { truth: "unknown", weight: 2 }, { truth: true, weight: 1 } ] }
+```
+
+"Night Ferry" has no page count. The weight of the preference it cannot answer is the gap between
+its floor and its ceiling: it passes nothing for sure, and it might pass everything. The points
+are the weights over the sum of all the weights' sizes, a weight of 1 when left out, with a
+negative weight counting against.
+
+## The order
+
+Items are ordered by the sum of floor and ceiling, highest first, then by floor. An unknown
+preference therefore counts for half its weight: its item stands between one that passes it and
+one that fails it, the rest being equal. Items equal in both fall to the next key of the sort, or
+keep the order they came in.
+
+The score orders the items of one ranking and measures nothing else. It is no chance that an item
+suits, and the points of two rankings do not compare.
+
+## Checks
+
+Validation warns of a ranking with no preferences (`ranking.empty`), of a weight that is no finite
+number (`ranking.weight`), and of a ranking whose id a field or another key already holds, which
+makes it unread (`ranking.shadowed`). A ranking no sort names is not read at all.

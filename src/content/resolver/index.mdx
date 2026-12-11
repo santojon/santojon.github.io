@@ -1,0 +1,77 @@
+---
+title: resolver
+description: Picks and orders the items of a collection by rules, over a snapshot of their fields.
+order: 1
+---
+
+`@santojon/resolver` picks and orders the items of a collection by rules. You hand it a snapshot of
+the fields you already gathered and a request; it gives back the ids in order, the total, and a
+state that tells an empty view from one still loading or one that failed.
+
+```sh
+npm install @santojon/resolver
+```
+
+```ts
+import { authoring, resolve, snapshotFrom } from "@santojon/resolver";
+
+const schema = {
+  fields: { title: { kind: "string" }, pages: { kind: "number" } },
+  roles: { name: "title" },
+} as const;
+
+const { snapshot } = snapshotFrom(
+  [
+    { id: 1, title: "Dune", pages: 612 },
+    { id: 2, title: "Emma", pages: 474 },
+    { id: 3, title: "Beloved", pages: 324 },
+  ],
+  schema,
+);
+
+const q = authoring(schema);
+const result = resolve(
+  q.request({
+    source: q.library(q.field("pages", "lessThan", 500)),
+    sort: q.sort("title"),
+    limit: 20,
+    viewId: "short-reads",
+    seed: 1,
+    clock: { now: Date.now(), offsetMinutes: 0 },
+  }),
+  snapshot!,
+);
+
+result.ids; // [3, 2]
+```
+
+It never reads storage or the network, so the same request over the same snapshot always gives the
+same answer. It has no dependency, and runs on Node 22, 24 and 26 and in a current browser, as an
+ES module or as CommonJS.
+
+## What it does
+
+- **Conditions** on fields, with three values: a value that is not known neither passes nor fails.
+  Conditions on the local hour, weekday, month and day. Groups: all, any, weighted, or by how many
+  pass. A requirements condition says what an item needs and what takes it out.
+- **Sorts** by fields, by keys you define, by orders a provider worked out, by hand over a base
+  sort, in the source's own order, or in a random order fixed by a seed. Rankings of weighted
+  preferences order by score.
+- **Sources:** the library filtered by a condition, a provider's answer, and composites that
+  interleave or intersect their children, each child with its own pick.
+- **Results** with the total apart from the page, a state, a revision that moves when the view
+  changes, and where each item came from.
+- **Validation** of requests and snapshots, with findings you word in your own language, and
+  analysis of what a request reads and when a time condition next changes.
+- **Explanation** of why a request includes an item or leaves it out, step by step.
+
+## Where next
+
+- [Getting started](/resolver/getting-started/): from records to a result, with validation.
+- [Concepts](/resolver/concepts/): snapshots, the three values, sources, definitions, sorts.
+- [Required and excluded](/resolver/requirements/), [Rankings](/resolver/rankings/) and
+  [Explain](/resolver/explain/), added in 0.2.0.
+- [Operators](/resolver/operators/) and the [API reference](/resolver/api/).
+- [Playground](/resolver/playground/): try it in the browser.
+- [Source on GitHub](https://github.com/santojon/resolver) and its
+  [releases](https://github.com/santojon/resolver/releases).

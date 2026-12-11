@@ -1,0 +1,101 @@
+---
+title: Concepts
+description: Snapshots and cells, three values, sources, definitions, sorts and determinism.
+order: 3
+---
+
+## Snapshots and cells
+
+A snapshot holds the library (every item, in library order), each field's type, and the cells: one
+field of one item. A cell has a state, and only a `known` or `stale` cell carries a value.
+
+```json
+{ "state": "loading" }
+```
+
+The other states, `unknown`, `loading`, `error`, `offline` and `absent`, say why there is no value.
+A cell the snapshot lacks is not known either. Items are named by numbers, or by texts in a
+`Snapshot<string>`, one kind per snapshot.
+
+| Type | Known value |
+|---|---|
+| `boolean` | true or false |
+| `number`, `percentage`, `duration` | a finite number |
+| `string` | a text |
+| `enum` | one of its declared values, which also give its sort order |
+| `set` | a list of texts |
+| `date`, `datetime` | milliseconds since the epoch, or a day as `YYYY-MM-DD` |
+
+## Three values
+
+A field condition is true, false or unknown. It is unknown when the cell is not known, when the
+field is not declared, or when the operator or operand does not fit the type.
+
+```ts
+q.field("pages", "lessThan", 300); // unknown for a book whose page count is loading
+q.field("pages", "lessThan", 300, { ifUnknown: false }); // false instead
+q.field("pages", "lessThan", 300, { unknownAs: 0 }); // tests 0 in its place
+```
+
+Groups join the answers: `all` is false when a member is false, else unknown when one is unknown;
+`any` is true when a member is true, else unknown when one is. A filter keeps only the items its
+condition is true for, so an unknown at the top leaves the item out. Negation keeps unknown
+unknown. [Required and excluded](/resolver/requirements/) joins two lists in the same way.
+
+## Sources
+
+A request reads one source:
+
+- **`filter`**: the library's items that pass a condition, every item without one.
+- **`provided`**: the items a provider answered before the call, in its order, read through a
+  policy (membership, hidden items, order, dedupe, total, what a failure gives). A provided source
+  with no items and no failure state makes the request `absent`.
+- **`composite`**: the children joined by `union` (one new item from each child in turn) or
+  `intersection` (the first child's items every other child gave). Each child may have its own
+  sort and limit. Composites nest up to four levels.
+
+Policies can be stated on each source or taken from a family the request declares in `families`,
+shared by every source that names it.
+
+## Definitions
+
+A filter condition names a type and stores options; the request's `definitions` say what each type
+means, as data over fields and the clock.
+
+```ts
+const definitions = {
+  filters: {
+    shortRead: {
+      condition: { field: "pages", operator: "lessThan", value: { option: "maxPages", default: 300 } },
+    },
+  },
+};
+
+q.filter("shortRead", { maxPages: 250 });
+```
+
+A filter type or sort key that nothing defines makes the request `absent`, with no item, never a
+wider result. Sort definitions work the same way: a key whose parts are fields or conditions.
+
+## Sorts
+
+A sort is one key or a chain. A key is a sort definition, a field, a provider order from the
+request's `orders`, or one of `manual`, `random` and `source_order`. Each later key breaks the ties
+of the one before. A key that names a [ranking](/resolver/rankings/) orders by its score.
+
+```ts
+q.sort(q.reversed("priority"), "due"); // high priority first, then the earliest due date
+```
+
+Text orders by the runtime's default collation unless the request states a `collation`. A view
+whose sort starts with `manual` is arranged by hand: the request's `manualOrder` over the order of
+`manualBase`, with pinned items after what the source gave.
+
+## Determinism
+
+Every function reads only its arguments. The same request over the same snapshot gives the same
+result, including a `random` order, which depends only on the seed, the view's id and the set of
+items. Keep the seed as long as the order should hold, and change it to shuffle again.
+
+The result's `revision` is equal for results with the same ids, state and total, so a caller can
+skip drawing a view that did not change.

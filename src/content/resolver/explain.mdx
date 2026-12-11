@@ -1,0 +1,94 @@
+---
+title: Explain
+description: Why a request includes an item or leaves it out, step by step, with the truth tree of each condition.
+order: 6
+---
+
+Added in 0.2.0. A reader expects a book in a row and it is not there. `explain` takes the request,
+the snapshot and one item, and says whether the request includes it and what each step did with it
+on the way.
+
+```ts
+import { explain } from "@santojon/resolver";
+
+const why = explain(request, snapshot, 3); // "Night Ferry", in the request of Getting started
+
+why.included; // false
+why.steps.at(-1);
+// { step: "condition", at: [], kept: false, tree: { kind: "group", truth: "unknown", ... } }
+```
+
+The last step is where the item left. Its tree shows the condition `pages < 300`, unknown, with the
+cell `missing`, so the book is out because its page count is not known, not because it is long.
+
+## The explanation
+
+| Member | Meaning |
+|---|---|
+| `included` | Whether `resolve` holds the item |
+| `position` | Its place among the ids, from zero, when included |
+| `state`, `absent` | The result's |
+| `steps` | What the item met, in the order it ran |
+
+A step has its name, `at` (an empty list for the request's own source, else the positions of the
+children that lead to it) and `kept`. A list ends at the first step that did not keep the item.
+Some steps carry more: a `tree` where a condition was read, `by` for the item a dedupe kept,
+`place` and `limit` for a limit, `from` for the children that gave the item to a join, `stage` for
+a cut.
+
+| Step | Says |
+|---|---|
+| `given` | The source gave the item |
+| `membership` | The library holds it, where the source keeps only those |
+| `hidden` | Its hidden role left it out |
+| `childFilter` | The child filter of a source or of its composite |
+| `condition` | The source's own condition |
+| `dedupe` | The source's dedupe |
+| `ownLimit` | A child's own limit |
+| `join` | The composite's join |
+| `joinedFilter` | The composite's joined filter |
+| `hiddenList` | The request's hidden items |
+| `nameDedupe` | The request's dedupe by name |
+| `cut` | A ceiling of a bounded resolution |
+| `pinned` | The item was pinned though the source did not give it |
+| `limit` | The request's limit |
+
+A result that is `loading` or `absent` runs no step, so `steps` is empty and the item is not
+included.
+
+## Truth trees
+
+A tree has one node for each condition, in the shape of the condition as read through the
+definitions, and each node's `truth` is `true`, `false` or `"unknown"`.
+
+- A `field` node holds the field, the operator, the value it `expected`, the cell's `state` (or
+  `missing`) and the value it `seen`. When unknown it says `why`: `undeclared`, `operator`, `cell`,
+  `operand`, `pattern`, `value` or `test`. When an `ifUnknown` or `unknownAs` answered for the
+  cell, `answeredBy` says which.
+- A `clock` node holds the part, the operator, the value expected and the value seen at the clock.
+- A `group` node holds its `match` and every member, in order, including those after the one that
+  settled it. A weighted group adds its least, most and threshold, and each member its weight and
+  contribution; a count group adds how many passed and how many are unknown.
+- A `requirements` node holds both lists and, when the answer is false or unknown, `decided`: the
+  list and position of the member that decided it, such as `["excluded", 0]`. See
+  [Required and excluded](/resolver/requirements/).
+- A `filter` node holds its type, its options and the tree of its `reading`; left unread, it is
+  unknown with `why` set to `undefined`, `unreadable` or `notJoined`.
+- A `cut` node ends a tree where evaluation stops short: `depth` or `cycle`.
+
+A negated node carries `negated`, and its truth is the one after the negation.
+
+`explainCondition(condition, item, snapshot, clock, definitions?)` gives the tree of one condition
+without a request.
+
+## What it does not do
+
+An explanation says what one resolution did, for that snapshot and that clock. It gives the
+item's place and stops there: why one item comes before another is not in it, and a
+[ranking](/resolver/rankings/)'s score comes from `scoreOf`. It carries codes, not sentences; the
+words are yours. Values are given as the cells hold them, so leave out what a reader should not see.
+
+Both calls are separate from `resolve`, which builds no part of an explanation. Explaining many
+items costs one resolution for each call. An explanation is plain data and survives
+`JSON.stringify`. The [Playground](/resolver/playground/) explains an item of the request you
+are editing.

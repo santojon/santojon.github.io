@@ -1,0 +1,21 @@
+---
+import resolverPackage from "@santojon/resolver/package.json";
+import Base from "../../layouts/Base.astro";
+import { Playground } from "../../playground/Playground";
+---
+
+<Base
+  title="Resolver Playground"
+  description="Try @santojon/resolver in the browser: edit a snapshot and a request, run them, read the result."
+  wide
+>
+  <h1>Resolver Playground</h1>
+  <p>
+    Pick a preset, edit the snapshot or the request, and the result follows.
+    The <a href="/resolver/getting-started/">getting started guide</a> and the
+    <a href="/resolver/operators/">operators</a> say what a request can hold. Type an item's id
+    under <em>Explain item</em> to see <a href="/resolver/explain/">why the request includes it or
+    leaves it out</a>.
+  </p>
+  <Playground client:load version={resolverPackage.version} />
+</Base>

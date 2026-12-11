@@ -1,0 +1,155 @@
+.pg {
+  --code-key: light-dark(#0b5a8a, #8cc8f0);
+  --code-string: light-dark(#7a3e00, #e8b77a);
+  --code-literal: light-dark(#6a2f9e, #c9a3f0);
+}
+
+.pg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.pg-controls select,
+.pg-controls input,
+.pg-controls button {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.75rem;
+}
+
+.pg-controls button:not(:disabled) {
+  cursor: pointer;
+}
+
+.pg-controls button:disabled {
+  color: var(--muted);
+}
+
+.pg-status {
+  min-height: 1.6em;
+  color: var(--muted);
+  margin: 0.5rem 0;
+}
+
+.pg-editors {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 60rem) {
+  .pg-editors {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.pg-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.pg-editor label {
+  font-weight: 600;
+}
+
+.pg-editor textarea,
+.pg-code .cm-editor {
+  height: 28rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.pg-editor textarea {
+  padding: 0.6rem;
+  resize: vertical;
+}
+
+.pg-code .cm-scroller {
+  font-family: var(--font-mono);
+}
+
+.pg-code .cm-gutters {
+  background: var(--surface);
+  color: var(--muted);
+  border-right: 1px solid var(--border);
+}
+
+.pg-code .cm-content {
+  caret-color: var(--text);
+}
+
+.pg-code .cm-focused {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pg-problem {
+  border: 1px solid var(--danger);
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.pg-stale {
+  color: var(--warning);
+  font-weight: 600;
+}
+
+.pg-findings {
+  padding-left: 1.25rem;
+}
+
+.pg-finding.pg-error strong {
+  color: var(--danger);
+}
+
+.pg-finding.pg-warning strong {
+  color: var(--warning);
+}
+
+.pg-ids li {
+  margin: 0.15rem 0;
+}
+
+.pg-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+}
+
+.pg-facts dt {
+  color: var(--muted);
+}
+
+.pg-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pg table {
+  margin-top: 1rem;
+}
+
+.pg caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.3rem;
+}
+
+.pg-steps,
+.pg-tree {
+  padding-left: 1.25rem;
+}
+
+.pg-tree ul {
+  padding-left: 1rem;
+}

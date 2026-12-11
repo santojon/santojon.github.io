@@ -1,0 +1,10 @@
+name: resolver
+summary: Picks and orders the items of a collection by rules, over a snapshot of their fields.
+status: beta
+links:
+  repo: https://github.com/santojon/resolver
+  package: https://www.npmjs.com/package/@santojon/resolver
+  docs: /resolver/
+tags: [typescript, library]
+featured: true
+order: 1

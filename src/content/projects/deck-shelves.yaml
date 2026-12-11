@@ -1,0 +1,8 @@
+name: Deck Shelves
+summary: Your own shelves on the Steam Deck Home screen, from collections, library tabs, filters, your wishlist or store lists, set up from the Quick Access menu.
+status: stable
+links:
+  repo: https://github.com/santojon/Deck-Shelves
+tags: [steam-deck, typescript]
+featured: true
+order: 2

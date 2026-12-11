@@ -1,0 +1,19 @@
+{
+  "$schema": "https://typedoc-plugin-markdown.org/schema.json",
+  "entryPoints": ["node_modules/@santojon/resolver/dist/index.d.ts"],
+  "plugin": ["typedoc-plugin-markdown"],
+  "out": "src/generated/api",
+  "readme": "none",
+  "outputFileStrategy": "modules",
+  "entryFileName": "index",
+  "hidePageHeader": true,
+  "hidePageTitle": true,
+  "hideBreadcrumbs": true,
+  "useCodeBlocks": true,
+  "excludeExternals": true,
+  "skipErrorChecking": true,
+  "disableSources": true,
+  "sort": ["kind", "alphabetical"],
+  "tsconfig": "tsconfig.api.json",
+  "kindSortOrder": ["Function", "Variable", "Interface", "TypeAlias"]
+}

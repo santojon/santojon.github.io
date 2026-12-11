@@ -1,0 +1,41 @@
+---
+import Base from "../layouts/Base.astro";
+import { CONTACT, SUPPORT } from "../site";
+---
+
+<Base title="About" description="Who santojon is and where to find him.">
+  <h1>About</h1>
+  <p>
+    I'm santojon. Coding is my job and also what I do for fun, and I'm always learning something
+    new on the way.
+  </p>
+  <p>
+    I enjoy building small libraries and developer tools: event systems, class helpers, test
+    runners, data pools, and now an engine that picks and orders the items of a collection. Many
+    of my older projects are named after Norse mythology.
+  </p>
+  <h2>Contact</h2>
+  <p>The best way to reach me is through one of these:</p>
+  <ul>
+    {
+      CONTACT.map((link) => (
+        <li>
+          <a href={link.href} rel="me">
+            {link.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <h2>Support</h2>
+  <p>If my work helps you, you can support it here:</p>
+  <ul>
+    {
+      SUPPORT.map((link) => (
+        <li>
+          <a href={link.href}>{link.label}</a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

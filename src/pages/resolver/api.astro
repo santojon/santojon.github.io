@@ -1,0 +1,17 @@
+---
+import { getEntry, render } from "astro:content";
+import resolverPackage from "@santojon/resolver/package.json";
+import ResolverDocs from "../../layouts/ResolverDocs.astro";
+
+const entry = await getEntry("resolverApi", "index");
+if (!entry) throw new Error("No API reference: run `pnpm api` before building.");
+const { Content } = await render(entry);
+---
+
+<ResolverDocs title="API reference" description="Every export of @santojon/resolver, with its signature.">
+  <h1>API reference</h1>
+  <p>
+    Generated from the declarations of <code>@santojon/resolver@{resolverPackage.version}</code>.
+  </p>
+  <Content />
+</ResolverDocs>

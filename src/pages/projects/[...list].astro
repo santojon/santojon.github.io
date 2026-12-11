@@ -1,0 +1,18 @@
+---
+import ProjectList from "../../components/ProjectList.astro";
+import Base from "../../layouts/Base.astro";
+import { projects } from "../../projects";
+
+// A route rather than an index page, so an empty registry builds no Projects page at all.
+export async function getStaticPaths() {
+  const list = await projects();
+  return list.length > 0 ? [{ params: { list: undefined }, props: { list } }] : [];
+}
+
+const { list } = Astro.props;
+---
+
+<Base title="Projects" description="Projects by santojon.">
+  <h1>Projects</h1>
+  <ProjectList projects={list} />
+</Base>

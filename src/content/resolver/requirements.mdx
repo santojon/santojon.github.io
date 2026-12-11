@@ -1,0 +1,58 @@
+---
+title: Required and excluded
+description: A condition that says what an item needs and what takes it out, in three values.
+order: 4
+---
+
+Added in 0.2.0. A requirements condition holds two lists: `required`, what an item needs to pass,
+and `excluded`, what takes it out. It goes wherever a condition goes.
+
+```ts
+import { authoring } from "@santojon/resolver";
+
+const q = authoring(schema); // the schema of Getting started
+
+const unfinishedAndNotLong = q.requirements({
+  required: [q.field("finished", "equals", false)],
+  excluded: [q.field("pages", "greaterThan", 400)],
+});
+
+const request = q.request({
+  source: q.library(unfinishedAndNotLong),
+  sort: q.sort("title"),
+  limit: 10,
+  viewId: "not-long",
+  seed: 1,
+  clock: { now: Date.now(), offsetMinutes: 0 },
+});
+```
+
+Over the books of Getting started this gives "The Quiet Orchard" and leaves out the other two:
+"Rivers of Salt" has more than 400 pages, and for "Night Ferry" nothing says yet whether it does.
+
+## How it answers
+
+`required` answers as an `all`, `excluded` as an `any`. A list left out or empty counts as no
+requirement and no exclusion. The condition is false when a requirement is false or an exclusion
+is true, true when every requirement is true and no exclusion holds, and unknown otherwise.
+
+| `required` | `excluded` | The condition |
+|---|---|---|
+| false | any | false |
+| any | true | false |
+| true | false | true |
+| true | unknown | unknown |
+| unknown | false | unknown |
+| unknown | unknown | unknown |
+
+A filter keeps only what is true, so an exclusion that cannot be decided leaves the item out, as a
+requirement that cannot be decided does. To show the item meanwhile, give the excluding condition
+`ifUnknown: false`.
+
+## Where it fits
+
+Its members are conditions of any kind, read through the definitions like the rest, and it counts
+as one group toward the depth limit. `negate` applies last, after the join. In an
+[explanation](/resolver/explain/) it is a node of its own that names the member that decided.
+
+Validation warns, with `requirements.empty`, about one that has neither list.
