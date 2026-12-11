@@ -1,0 +1,54 @@
+{
+  "name": "santojon.github.io",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "pnpm run api && astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "lint": "biome lint",
+    "format": "biome format --write",
+    "format:check": "biome format",
+    "check": "pnpm run format:check && pnpm run typecheck && pnpm run lint && pnpm run check:boundaries && pnpm run test",
+    "check:links": "node scripts/check-links.ts",
+    "check:budget": "node scripts/check-budget.ts",
+    "check:a11y": "node scripts/check-a11y.ts",
+    "check:site": "pnpm run check:links && pnpm run check:budget && pnpm run check:a11y",
+    "check:boundaries": "node scripts/check-boundaries.ts",
+    "api": "typedoc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.1.6",
+    "@astrojs/react": "7.1.9",
+    "@astrojs/sitemap": "3.7.7",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-json": "6.0.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@lezer/highlight": "1.2.5",
+    "@santojon/resolver": "0.2.0",
+    "astro": "7.4.14",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@biomejs/biome": "~2.6.7",
+    "@types/node": "^26.6.6",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
+    "playwright-core": "1.65.2",
+    "typedoc": "0.28.20",
+    "typedoc-plugin-markdown": "4.14.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.0"
+  }
+}

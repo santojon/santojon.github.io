@@ -1,0 +1,103 @@
+---
+title: Getting started
+description: Build a snapshot from records, write a request, check it and resolve it.
+order: 2
+---
+
+## 1. Describe your fields
+
+A schema names each field and its type. Roles tell the engine which fields some of its own rules
+read, such as the item's name.
+
+```ts
+const schema = {
+  fields: {
+    title: { kind: "string" },
+    pages: { kind: "number" },
+    genres: { kind: "set" },
+    finished: { kind: "boolean" },
+  },
+  roles: { name: "title" },
+} as const;
+```
+
+## 2. Build a snapshot
+
+`snapshotFrom` takes plain records, one property per field and an `id`, and reports what it could
+not read. When a finding is an error there is no snapshot.
+
+```ts
+import { snapshotFrom } from "@santojon/resolver";
+
+const { snapshot, diagnostics } = snapshotFrom(
+  [
+    { id: 1, title: "The Quiet Orchard", pages: 212, genres: ["fiction"], finished: false },
+    { id: 2, title: "Rivers of Salt", pages: 488, genres: ["history"], finished: false },
+    { id: 3, title: "Night Ferry", genres: ["fiction", "mystery"], finished: false },
+  ],
+  schema,
+);
+if (!snapshot) throw new Error(`the books do not build: ${diagnostics[0]?.code}`);
+```
+
+"Night Ferry" has no page count, so its `pages` cell is not known. Conditions on it answer
+*unknown*, which leaves the book out of a filter without calling it long.
+
+## 3. Write a request
+
+`authoring(schema)` gives typed builders: a field the schema does not declare, or an operator its
+type does not offer, fails to compile. What they build is plain data, the same you could write by
+hand or keep as JSON.
+
+```ts
+import { authoring } from "@santojon/resolver";
+
+const q = authoring(schema);
+const request = q.request({
+  source: q.library(
+    q.all(q.field("pages", "lessThan", 300), q.field("finished", "equals", false)),
+  ),
+  sort: q.sort("title"),
+  limit: 10,
+  viewId: "short-reads",
+  seed: 1,
+  clock: { now: Date.now(), offsetMinutes: 0 },
+});
+```
+
+`viewId` and `seed` fix a random order for that view; `clock` is the time the request is read at.
+
+## 4. Check it
+
+`validateRequest` reads a request against the schema, or a snapshot, without running it. Each
+finding has a code, a severity and the path to the part at fault; the words are yours.
+
+```ts
+import { validateRequest } from "@santojon/resolver";
+
+const findings = validateRequest(request, snapshot);
+const errors = findings.filter((f) => f.severity === "error");
+```
+
+A request with no error resolves without throwing. Requests that come from users or from storage
+are worth checking first.
+
+## 5. Resolve
+
+```ts
+import { resolve } from "@santojon/resolver";
+
+const result = resolve(request, snapshot);
+result.ids; // [1]
+result.state; // "ready"
+result.total; // 1
+```
+
+The result also says what the request named that nothing holds (`absent`), a `revision` that moves
+when the ids, total or state change, and, for a composite, which child gave each item.
+
+## Keeping a snapshot
+
+`encodeSnapshot` turns a snapshot into a versioned JSON form, and `decodeSnapshot` reads it back
+with findings for anything it cannot read. The [Playground](/resolver/playground/) edits snapshots
+in that form.

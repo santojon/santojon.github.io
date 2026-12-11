@@ -1,0 +1,65 @@
+---
+import type { Project } from "../projects";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const { links } = project;
+---
+
+<article class="project">
+  <h3>
+    <a href={links.docs ?? links.repo}>{project.name}</a>
+  </h3>
+  <p>{project.summary}</p>
+  <p class="meta">
+    <span class="status">{project.status}</span>
+    {project.tags.map((tag) => <span>{tag}</span>)}
+  </p>
+  <p class="links">
+    <a href={links.repo}>Source<span class="visually-hidden"> of {project.name}</span></a>
+    {
+      links.package && (
+        <a href={links.package}>
+          Package<span class="visually-hidden"> of {project.name}</span>
+        </a>
+      )
+    }
+  </p>
+</article>
+
+<style>
+  .project {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+  }
+  h3 {
+    margin: 0 0 0.25rem;
+  }
+  p {
+    margin: 0.4rem 0;
+  }
+  .meta {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .meta span {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0 0.6rem;
+  }
+  .meta .status {
+    color: var(--text);
+  }
+  .links {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.95rem;
+  }
+</style>

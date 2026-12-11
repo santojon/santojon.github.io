@@ -1,0 +1,78 @@
+---
+import resolverPackage from "@santojon/resolver/package.json";
+import { resolverNav } from "../resolver-docs";
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const links = await resolverNav();
+const path = Astro.url.pathname;
+---
+
+<Base title={title === "resolver" ? title : `${title} · resolver`} description={description} wide type="article">
+  <div class="docs">
+    <nav aria-label="resolver" class="docs-nav">
+      <p class="muted">resolver {resolverPackage.version}</p>
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={path === link.href ? "page" : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <article class="docs-body">
+      <slot />
+    </article>
+  </div>
+</Base>
+
+<style>
+  .docs {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 52rem) {
+    .docs {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+    .docs-nav {
+      position: sticky;
+      top: 1rem;
+      align-self: start;
+    }
+  }
+  .docs-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .docs-nav a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .docs-nav a:hover,
+  .docs-nav a[aria-current="page"] {
+    color: var(--text);
+    text-decoration: underline;
+  }
+  .docs-nav p {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+  }
+  .docs-body {
+    min-width: 0;
+    max-width: var(--measure);
+  }
+</style>

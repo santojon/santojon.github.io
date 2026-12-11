@@ -1,0 +1,7 @@
+name: Eventer-MP
+summary: An event management library written in pure Kotlin, for Kotlin Multiplatform.
+status: experimental
+links:
+  repo: https://github.com/santojon/Eventer-MP
+tags: [kotlin, library]
+order: 3

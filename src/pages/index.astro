@@ -1,0 +1,32 @@
+---
+import ProjectList from "../components/ProjectList.astro";
+import Base from "../layouts/Base.astro";
+import { projects } from "../projects";
+
+const featured = (await projects()).filter((project) => project.featured);
+---
+
+<Base>
+  <h1>Hi, I'm santojon.</h1>
+  <p class="lead">
+    Coding is my job and my hobby. I like building small libraries and developer tools.
+  </p>
+  {
+    featured.length > 0 && (
+      <section aria-labelledby="featured">
+        <h2 id="featured">Featured</h2>
+        <ProjectList projects={featured} />
+        <p>
+          <a href="/projects/">All projects</a>
+        </p>
+      </section>
+    )
+  }
+  <p><a href="/about/">More about me</a></p>
+</Base>
+
+<style>
+  .lead {
+    font-size: 1.15rem;
+  }
+</style>

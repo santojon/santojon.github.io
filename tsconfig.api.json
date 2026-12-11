@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": []
+  },
+  "files": ["node_modules/@santojon/resolver/dist/index.d.ts"]
+}

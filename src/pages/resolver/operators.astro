@@ -1,0 +1,80 @@
+---
+import resolverPackage from "@santojon/resolver/package.json";
+import { OPERATOR_DESCRIPTORS, type OperatorExample } from "@santojon/resolver";
+import ResolverDocs from "../../layouts/ResolverDocs.astro";
+
+const shown = (value: unknown) => JSON.stringify(value);
+
+function exampleText(example: OperatorExample): string {
+  const want = "want" in example ? ` against ${shown(example.want)}` : "";
+  return `${shown(example.have)}${want} gives ${shown(example.gives)}`;
+}
+---
+
+<ResolverDocs
+  title="Operators"
+  description="Every operator of field conditions in @santojon/resolver, with its types, operand and examples."
+>
+  <h1>Operators</h1>
+  <p>
+    Each operator of field conditions, read from the descriptors of <code>@santojon/resolver@{resolverPackage.version}</code>.
+    A condition names one its field's type offers; any other leaves it unknown. Text is folded as
+    the condition asks: without case unless <code>matchCase</code>, and without marks or
+    punctuation when <code>matchMarks</code> is false.
+  </p>
+  <p>
+    Operands: <code>flag</code> is true or false, <code>number</code> a number, <code>numberPair</code> a first and a last number, <code>text</code> a text, <code>pattern</code> a regular expression, <code>day</code> a day as <code>YYYY-MM-DD</code>, <code>dayPair</code> a first and a last day, <code>dayCount</code> a number of days, <code>member</code> one member of a set, and the <code>List</code> shapes a list of those. <code>none</code> takes no value.
+  </p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Operator</th>
+          <th scope="col">Types</th>
+          <th scope="col">Operand</th>
+          <th scope="col">Clock</th>
+          <th scope="col">Passes</th>
+          <th scope="col">Examples</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          OPERATOR_DESCRIPTORS.map((d) => (
+            <tr>
+              <th scope="row">
+                <code>{d.name}</code>
+              </th>
+              <td>{d.types.join(", ")}</td>
+              <td>
+                <code>{d.operand}</code>
+              </td>
+              <td>{d.clock?.join(", ")}</td>
+              <td>{d.summary}</td>
+              <td>
+                <ul>
+                  {d.examples.map((example) => (
+                    <li>
+                      <code>{exampleText(example)}</code>
+                    </li>
+                  ))}
+                </ul>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+</ResolverDocs>
+
+<style>
+  table {
+    font-size: 0.85rem;
+  }
+  td,
+  th {
+    overflow-wrap: anywhere;
+  }
+  ul {
+    margin: 0;
+    padding-left: 1rem;
+  }
+</style>

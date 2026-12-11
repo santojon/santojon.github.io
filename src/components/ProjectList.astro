@@ -1,0 +1,29 @@
+---
+import type { Project } from "../projects";
+import ProjectCard from "./ProjectCard.astro";
+
+interface Props {
+  projects: Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<ul>
+  {
+    projects.map((project) => (
+      <li>
+        <ProjectCard project={project} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+</style>

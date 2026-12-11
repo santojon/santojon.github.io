@@ -1,0 +1,20 @@
+---
+import { getCollection, render } from "astro:content";
+import ResolverDocs from "../../layouts/ResolverDocs.astro";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("resolver");
+  return entries.map((entry) => ({
+    params: { page: entry.id === "index" ? undefined : entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<ResolverDocs title={entry.data.title} description={entry.data.description}>
+  <h1>{entry.data.title}</h1>
+  <Content />
+</ResolverDocs>

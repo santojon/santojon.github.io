@@ -1,0 +1,30 @@
+---
+// Inline so the theme is set before the first paint and no script file ships.
+---
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const stored = localStorage.getItem("theme");
+    if (stored === "light" || stored === "dark") root.dataset.theme = stored;
+    const current = () =>
+      root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    const label = (button) => {
+      const next = current() === "dark" ? "light" : "dark";
+      button.setAttribute("aria-label", `Switch to ${next} theme`);
+      button.textContent = next === "dark" ? "Dark" : "Light";
+    };
+    document.addEventListener("DOMContentLoaded", () => {
+      const button = document.querySelector("[data-theme-toggle]");
+      if (!button) return;
+      button.hidden = false;
+      label(button);
+      button.addEventListener("click", () => {
+        const next = current() === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        localStorage.setItem("theme", next);
+        label(button);
+      });
+    });
+  })();
+</script>
