@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Brings in each release of the package the site documents, and nothing else.",
+  "enabledManagers": ["npm"],
+  "dependencyDashboard": false,
+  "semanticCommits": "enabled",
+  "packageRules": [
+    {
+      "matchPackageNames": ["*"],
+      "enabled": false
+    },
+    {
+      "description": "A day's wait, as pnpm's minimumReleaseAge asks.",
+      "matchPackageNames": ["@santojon/resolver"],
+      "enabled": true,
+      "rangeStrategy": "pin",
+      "minimumReleaseAge": "1 day",
+      "internalChecksFilter": "strict",
+      "automerge": true,
+      "commitMessageTopic": "{{{depName}}}",
+      "commitMessageExtra": "to {{{newVersion}}}",
+      "prHeader": "Updates {{{depName}}} to {{{newVersion}}}; the docs and the Playground rebuild from it.",
+      "prBodyTemplate": "{{{header}}}"
+    }
+  ]
+}
