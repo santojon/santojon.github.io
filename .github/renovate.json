@@ -10,11 +10,11 @@
       "enabled": false
     },
     {
-      "description": "A day's wait, as pnpm's minimumReleaseAge asks.",
+      "description": "Our own scopes install as soon as they are published.",
       "matchPackageNames": ["@santojon/resolver"],
       "enabled": true,
       "rangeStrategy": "pin",
-      "minimumReleaseAge": "1 day",
+      "minimumReleaseAge": "0 days",
       "internalChecksFilter": "strict",
       "automerge": true,
       "commitMessageTopic": "{{{depName}}}",
