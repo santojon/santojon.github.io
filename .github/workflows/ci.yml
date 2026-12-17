@@ -32,9 +32,5 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      # Ends with axe in the runner's Chrome, every page in both themes.
       - run: pnpm run check
-      - run: pnpm run build
-      - run: pnpm run check:links
-      - run: pnpm run check:budget
-      # Axe in the runner's Chrome, every page in both themes.
-      - run: pnpm run check:a11y
