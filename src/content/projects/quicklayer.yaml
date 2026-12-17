@@ -1,0 +1,8 @@
+name: QuickLayer
+summary: Remembers what you play on the Steam Deck and shows it back, as a few cards beside the Quick Access menu and a statistics page, with everything kept on the device.
+status: beta
+links:
+  repo: https://github.com/santojon/QuickLayer
+tags: [steam-deck, typescript]
+featured: true
+order: 3
