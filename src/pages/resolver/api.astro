@@ -4,7 +4,7 @@ import resolverPackage from "@santojon/resolver/package.json";
 import ResolverDocs from "../../layouts/ResolverDocs.astro";
 
 const entry = await getEntry("resolverApi", "index");
-if (!entry) throw new Error("No API reference: run `pnpm api` before building.");
+if (!entry) throw new Error("No API reference: run `pnpm build:api` before building.");
 const { Content } = await render(entry);
 ---
 

@@ -1,6 +1,7 @@
 {
   "name": "santojon.github.io",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=26"
@@ -8,25 +9,24 @@
   "packageManager": "pnpm@12.21.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "pnpm run api && astro build",
+    "build": "pnpm run build:api && astro build",
+    "build:api": "typedoc",
     "preview": "astro preview",
     "typecheck": "astro check",
     "lint": "biome lint",
     "format": "biome format --write",
     "format:check": "biome format",
-    "check": "pnpm run format:check && pnpm run typecheck && pnpm run lint && pnpm run check:boundaries && pnpm run test",
+    "test": "vitest run",
+    "check": "pnpm run format:check && pnpm run typecheck && pnpm run lint && pnpm run check:boundaries && pnpm run test && pnpm run build && pnpm run check:links && pnpm run check:budget && pnpm run check:a11y",
+    "check:boundaries": "node scripts/check-boundaries.ts",
     "check:links": "node scripts/check-links.ts",
     "check:budget": "node scripts/check-budget.ts",
-    "check:a11y": "node scripts/check-a11y.ts",
-    "check:site": "pnpm run check:links && pnpm run check:budget && pnpm run check:a11y",
-    "check:boundaries": "node scripts/check-boundaries.ts",
-    "api": "typedoc",
-    "test": "vitest run"
+    "check:a11y": "node scripts/check-a11y.ts"
   },
   "dependencies": {
-    "@astrojs/mdx": "8.1.6",
-    "@astrojs/react": "7.1.9",
-    "@astrojs/sitemap": "3.7.7",
+    "@astrojs/mdx": "8.2.0",
+    "@astrojs/react": "7.1.10",
+    "@astrojs/sitemap": "3.7.8",
     "@codemirror/commands": "6.11.2",
     "@codemirror/lang-json": "6.0.2",
     "@codemirror/language": "6.13.1",
@@ -34,21 +34,21 @@
     "@codemirror/view": "6.44.2",
     "@lezer/highlight": "1.2.5",
     "@santojon/resolver": "0.2.0",
-    "astro": "7.4.14",
+    "astro": "7.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "@biomejs/biome": "~2.6.7",
-    "@types/node": "^26.6.6",
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "axe-core": "4.14.1",
     "playwright-core": "1.65.2",
     "typedoc": "0.28.20",
     "typedoc-plugin-markdown": "4.14.1",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vitest": "^5.1.0"
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "5.1.2"
   }
 }
