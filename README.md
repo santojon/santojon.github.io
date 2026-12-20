@@ -1,8 +1,8 @@
 # santojon.github.io
 
 My personal site, with the docs and the playground of
-[`@santojon/resolver`](https://github.com/santojon/resolver). Built with Astro and served by
-GitHub Pages at <https://santojon.github.io/>.
+[`@santojon/resolver`](https://github.com/santojon/resolver). Served by GitHub Pages at
+<https://santojon.github.io/>.
 
 ```sh
 pnpm install
