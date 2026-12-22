@@ -1,0 +1,31 @@
+---
+title: Releases
+description: What each release of @santojon/resolver brings, and what a new version may change.
+order: 20
+---
+
+Each release is on [GitHub](https://github.com/santojon/resolver/releases) with the package, its
+list of components and their checksums.
+
+## 0.2.0
+
+December 10, 2026.
+
+- [Explain](/resolver/explain/): `explain` says why a request includes an item or leaves it out,
+  and `explainCondition` gives the truth tree of one condition.
+- [Required and excluded](/resolver/requirements/): a condition with what an item needs and what
+  takes it out.
+- [Rankings](/resolver/rankings/): weighted preferences that order items by score, with `scoreOf`.
+
+It removes nothing from 0.1.0.
+
+## 0.1.0
+
+December 9, 2026. The first release: conditions with three values, sorts, sources and their
+policies, results with a state and a revision, validation, snapshots in JSON, typed builders and
+[operators of your own](/resolver/own-operators/).
+
+## Versions
+
+Before 1.0, a new minor version may change the API. Pin the exact version if you store requests or
+snapshots, and run `validateRequest` over the stored ones when you update.

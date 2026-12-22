@@ -8,7 +8,7 @@ Added in 0.2.0. A requirements condition holds two lists: `required`, what an it
 and `excluded`, what takes it out. It goes wherever a condition goes.
 
 ```ts
-import { authoring } from "@santojon/resolver";
+import { authoring, resolve } from "@santojon/resolver";
 
 const q = authoring(schema); // the schema of Getting started
 
@@ -25,6 +25,8 @@ const request = q.request({
   seed: 1,
   clock: { now: Date.now(), offsetMinutes: 0 },
 });
+
+resolve(request, snapshot).ids; // [1]
 ```
 
 Over the books of Getting started this gives "The Quiet Orchard" and leaves out the other two:
