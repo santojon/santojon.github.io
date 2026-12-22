@@ -5,7 +5,17 @@ import ResolverDocs from "../../layouts/ResolverDocs.astro";
 
 const entry = await getEntry("resolverApi", "index");
 if (!entry) throw new Error("No API reference: run `pnpm build:api` before building.");
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+
+const groups = headings
+  .filter((heading) => heading.depth === 2)
+  .map((group, at, all) => {
+    const from = headings.indexOf(group);
+    const next = all[at + 1];
+    const to = next ? headings.indexOf(next) : headings.length;
+    return { group, names: headings.slice(from, to).filter((heading) => heading.depth === 3) };
+  });
+if (groups.length === 0) throw new Error("The API reference has no export.");
 ---
 
 <ResolverDocs title="API reference" description="Every export of @santojon/resolver, with its signature.">
@@ -13,5 +23,40 @@ const { Content } = await render(entry);
   <p>
     Generated from the declarations of <code>@santojon/resolver@{resolverPackage.version}</code>.
   </p>
+  <nav aria-label="Exports" class="exports">
+    {
+      groups.map(({ group, names }) => (
+        <details open={group.slug === "functions"}>
+          <summary>
+            {group.text} ({names.length})
+          </summary>
+          <ul>
+            {names.map((name) => (
+              <li>
+                <a href={`#${name.slug}`}>{name.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))
+    }
+  </nav>
   <Content />
 </ResolverDocs>
+
+<style>
+  .exports ul {
+    list-style: none;
+    margin: 0.5rem 0 1rem;
+    padding: 0;
+    columns: 14rem;
+  }
+  .exports a {
+    display: inline-block;
+    padding: 0.15rem 0;
+  }
+  summary {
+    cursor: pointer;
+    padding: 0.15rem 0;
+  }
+</style>
