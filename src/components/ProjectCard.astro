@@ -3,16 +3,19 @@ import type { Project } from "../projects";
 
 interface Props {
   project: Project;
+  /** The heading's level, one below the heading the cards are under. */
+  level: 2 | 3;
 }
 
-const { project } = Astro.props;
+const { project, level } = Astro.props;
+const Heading = `h${level}` as const;
 const { links } = project;
 ---
 
 <article class="project">
-  <h3>
+  <Heading class="name">
     <a href={links.docs ?? links.repo}>{project.name}</a>
-  </h3>
+  </Heading>
   <p>{project.summary}</p>
   <p class="meta">
     <span class="status">{project.status}</span>
@@ -36,8 +39,9 @@ const { links } = project;
     border-radius: var(--radius);
     padding: 1rem 1.25rem;
   }
-  h3 {
+  .name {
     margin: 0 0 0.25rem;
+    font-size: 1.17rem;
   }
   p {
     margin: 0.4rem 0;

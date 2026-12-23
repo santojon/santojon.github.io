@@ -54,11 +54,13 @@ const path = Astro.url.pathname;
     list-style: none;
     padding: 0;
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 0 1rem;
   }
   .docs-nav a {
+    display: inline-block;
+    padding: 0.2rem 0;
     color: var(--muted);
     text-decoration: none;
   }

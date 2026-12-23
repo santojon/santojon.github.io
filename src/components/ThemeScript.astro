@@ -5,7 +5,15 @@
 <script is:inline>
   (() => {
     const root = document.documentElement;
-    const stored = localStorage.getItem("theme");
+    // A browser may refuse storage; the choice then lasts for the page.
+    const storage = (use) => {
+      try {
+        return use(localStorage);
+      } catch {
+        return undefined;
+      }
+    };
+    const stored = storage((kept) => kept.getItem("theme"));
     if (stored === "light" || stored === "dark") root.dataset.theme = stored;
     const current = () =>
       root.dataset.theme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -22,7 +30,7 @@
       button.addEventListener("click", () => {
         const next = current() === "dark" ? "light" : "dark";
         root.dataset.theme = next;
-        localStorage.setItem("theme", next);
+        storage((kept) => kept.setItem("theme", next));
         label(button);
       });
     });

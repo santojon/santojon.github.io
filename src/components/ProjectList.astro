@@ -4,16 +4,17 @@ import ProjectCard from "./ProjectCard.astro";
 
 interface Props {
   projects: Project[];
+  level: 2 | 3;
 }
 
-const { projects } = Astro.props;
+const { projects, level } = Astro.props;
 ---
 
 <ul>
   {
     projects.map((project) => (
       <li>
-        <ProjectCard project={project} />
+        <ProjectCard project={project} level={level} />
       </li>
     ))
   }
