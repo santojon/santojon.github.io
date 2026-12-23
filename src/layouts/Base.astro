@@ -1,4 +1,5 @@
 ---
+import SearchDialog from "../components/SearchDialog.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import ThemeScript from "../components/ThemeScript.astro";
@@ -41,5 +42,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       <slot />
     </main>
     <SiteFooter />
+    <SearchDialog />
   </body>
 </html>

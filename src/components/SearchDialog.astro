@@ -1,0 +1,98 @@
+<dialog id="search" class="search" aria-label="Search the site">
+  <search>
+    <form>
+      <input
+        type="text"
+        enterkeyhint="search"
+        aria-label="Search the site"
+        placeholder="Search projects, guides and the reference"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" data-close>Close</button>
+    </form>
+  </search>
+  <p class="search-status" role="status" data-none="Nothing found." data-failed="The search could not load."></p>
+  <ul></ul>
+</dialog>
+
+<script>
+  import "../search/dialog";
+</script>
+
+<style is:global>
+  .search {
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: min(36rem, calc(100dvh - 2rem));
+    margin-top: 10vh;
+    padding: 0.9rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+  }
+  .search[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .search::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+  .search form {
+    display: flex;
+    gap: 0.6rem;
+  }
+  .search input,
+  .search button {
+    font: inherit;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+  }
+  .search button {
+    cursor: pointer;
+  }
+  .search-status {
+    margin: 0;
+    color: var(--muted);
+  }
+  .search-status:not(:empty) {
+    margin: 0.75rem 0.25rem 0;
+  }
+  .search ul {
+    list-style: none;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    overflow-y: auto;
+  }
+  .search ul:empty {
+    display: none;
+  }
+  .search li a {
+    display: block;
+    margin: 3px;
+    padding: 0.5rem 0.6rem;
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .search li a:hover,
+  .search li a:focus {
+    background: var(--surface);
+  }
+  .search li strong,
+  .search li span {
+    display: block;
+  }
+  .search li span {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+</style>

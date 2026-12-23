@@ -19,7 +19,8 @@ Chrome; point `CHROME` at another Chromium-based browser if needed.
 Projects enter through `src/content/projects/`, one YAML file each; the navigation and the
 Projects page follow from what is there. The resolver pages are in `src/content/resolver/`; the
 operators and the API reference are built from the pinned version of the package, and the
-Playground lives in `src/playground/`.
+Playground lives in `src/playground/`. The search index is written from the pages as built, by
+`src/search/`.
 
 Renovate brings in each release of `@santojon/resolver` as soon as it is published and merges it
 once CI passes; nothing else is updated that way.
