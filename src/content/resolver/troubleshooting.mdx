@@ -1,0 +1,59 @@
+---
+title: Troubleshooting
+description: An empty view, an item that is missing, an order that jumps. What to check, and the call that tells.
+order: 11
+---
+
+## The view is empty
+
+Read `state` first. Only `empty` means that nothing matched.
+
+| State | What to check |
+|---|---|
+| `empty` | The condition. Values that are not known leave items out: see the next section. |
+| `absent` | The result's `absent` names the source, filter type or sort key nothing defines. Pass its definition, or the provider's items. |
+| `loading` | The snapshot was built with `loading`. Resolve again once the data is there. |
+| `error`, `offline` | The provided source carries that state. A policy with `failure: "items"` shows the items it still has. |
+
+## An item is missing
+
+Ask [`explain`](/resolver/explain/). Its last step is where the item left, and the tree there shows
+the value each condition saw. The usual reasons:
+
+- **The value is not known.** A condition on it is unknown, and a filter keeps only what is true.
+  State `ifUnknown` or `unknownAs` on the condition if a missing value should count.
+- **The field is not in the schema,** or the operator is not one its type offers. Both read as
+  unknown. `validateRequest` reports them.
+- **The limit came first.** Compare `ids.length` with `total`.
+- **Another item with the same key stayed.** The step is a dedupe, and its `by` names that item.
+
+## `snapshotFrom` gives no snapshot
+
+One of the `diagnostics` is an error, with the path to the record. The common ones are two records
+with one `id` and ids of two kinds in one snapshot.
+
+A value that does not fit its field, such as a text for a `number`, is only a warning: nothing is
+converted, and conditions on that cell read unknown. If a whole field reads as unknown, look there.
+
+## A sort does nothing
+
+- The source keeps the provider's order: its policy has `order: "given"`.
+- The key is no field, definition, ranking or provider order. The state is then `absent`, or
+  validation says `sort.key.unheld`.
+- Every item has the same value. Add a second key to break the ties.
+
+## The random order changes on every draw
+
+The seed changes with each call. Keep one seed for as long as the order should hold: see
+[Keep a view current](/resolver/keep-current/#a-random-order-that-holds).
+
+## A field name does not compile
+
+`authoring(schema)` types the fields only when the compiler knows them. Write the schema
+`as const`. For a schema read at run time, call `authoring()` with none, and check the request with
+`validateRequest` instead.
+
+## Still stuck?
+
+Put the smallest snapshot and request that show it in the [Playground](/resolver/playground/), and
+open an [issue](https://github.com/santojon/resolver/issues) with both.

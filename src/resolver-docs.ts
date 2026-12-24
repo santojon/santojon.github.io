@@ -3,9 +3,9 @@ import type { NavLink } from "./projects";
 
 // The pages built from the package and the Playground, placed after the written ones.
 const BUILT_PAGES = [
-  { href: "/resolver/operators/", label: "Operators", order: 10 },
-  { href: "/resolver/api/", label: "API reference", order: 11 },
-  { href: "/resolver/playground/", label: "Playground", order: 12 },
+  { href: "/resolver/operators/", label: "Operators", order: 15 },
+  { href: "/resolver/api/", label: "API reference", order: 16 },
+  { href: "/resolver/playground/", label: "Playground", order: 17 },
 ];
 
 const hrefOf = (id: string) => (id === "index" ? "/resolver/" : `/resolver/${id}/`);

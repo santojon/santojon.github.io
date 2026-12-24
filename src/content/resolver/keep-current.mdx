@@ -1,0 +1,79 @@
+---
+title: Keep a view current
+description: Know which views a change touches, when a time condition changes its answer, and when nothing has to be drawn again.
+order: 9
+---
+
+The engine keeps nothing between calls, so when to call it again is yours to decide. Three
+functions tell you, and none of them resolves the view. The examples use the schema, books and `q`
+of [Getting started](/resolver/getting-started/).
+
+## Which views a change touches
+
+`dependencies` lists what a request reads. When a field changes, resolve only the views that read
+it.
+
+```ts
+const unread = q.request({
+  source: q.library(q.field("finished", "equals", false)),
+  sort: q.sort("title"),
+  limit: 10,
+  viewId: "unread",
+  seed: 1,
+  clock,
+});
+
+dependencies(unread, schema).fields; // ["finished", "title"]
+```
+
+It also lists the filter types, the sort keys, the provider orders and the parts of the clock.
+
+## When time changes the answer
+
+A condition on the clock changes with no change of data. `nextChange` gives the start of the hour at
+which the answer for one item changes.
+
+```ts
+const evening = q.clock("hour", "within", [18, 23]);
+const noon = { now: Date.UTC(2026, 11, 1, 12), offsetMinutes: 0 };
+
+const at = nextChange(evening, 1, snapshot, noon);
+at && new Date(at).toISOString(); // "2026-12-01T18:00:00.000Z"
+```
+
+A view holds many items, and each may change at its own time. Ask for every item of the snapshot,
+those left out of the view included, and resolve again at the earliest.
+
+```ts
+const times = [1, 2, 3].flatMap((id) => nextChange(evening, id, snapshot, noon) ?? []);
+const next = times.length > 0 ? Math.min(...times) : undefined; // one timer is enough
+
+next === at; // true
+```
+
+It looks up to eight days ahead. `holdsUntil` tells the two empty cases apart: an answer that always
+holds, and one that holds at least until the last hour it looked at.
+
+## When nothing has to be drawn
+
+Compare the `revision` of two results. When it is the same, so are the ids, the total and the state.
+
+```ts
+const before = resolve(unread, snapshot);
+const after = resolve({ ...unread, clock: noon }, snapshot);
+
+before.revision === after.revision; // true
+```
+
+## A random order that holds
+
+The random order depends on the seed, the view's id and the set of items. Keep the seed for as long
+as the order should hold, such as a day, and change it to shuffle again.
+
+```ts
+const shuffled = { ...unread, sort: q.sort("random") };
+const first = resolve({ ...shuffled, seed: 20_261_201 }, snapshot).ids;
+const again = resolve({ ...shuffled, seed: 20_261_201 }, snapshot).ids;
+
+first.join() === again.join(); // true
+```

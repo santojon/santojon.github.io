@@ -10,10 +10,15 @@
   "hidePageTitle": true,
   "hideBreadcrumbs": true,
   "useCodeBlocks": true,
-  "excludeExternals": true,
+  "parametersFormat": "table",
+  "interfacePropertiesFormat": "table",
+  "typeAliasPropertiesFormat": "table",
   "skipErrorChecking": true,
   "disableSources": true,
   "sort": ["kind", "alphabetical"],
   "tsconfig": "tsconfig.api.json",
-  "kindSortOrder": ["Function", "Variable", "Interface", "TypeAlias"]
+  "validation": {
+    "notExported": false
+  },
+  "groupOrder": ["Functions", "Variables", "Interfaces", "Type Aliases"]
 }

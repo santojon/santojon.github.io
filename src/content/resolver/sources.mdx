@@ -1,0 +1,120 @@
+---
+title: Sources and policies
+description: Lists a provider answered, joins of several sources, and the policy that says how each is read.
+order: 7
+---
+
+The library filtered by a condition is one source. A store page, a search service or a list a
+person keeps is another: something outside answered it, and you hand the answer to the engine.
+The examples use the schema, books and `q` of [Getting started](/resolver/getting-started/).
+
+## A provider's answer
+
+`provided` takes the ids in the provider's order. You ask the provider before the call, so the
+engine still reads nothing but its arguments.
+
+```ts
+const picks = q.request({
+  source: q.provided("picks", [3, 1]),
+  limit: 10,
+  viewId: "picks",
+  seed: 1,
+  clock,
+});
+resolve(picks, snapshot).ids; // [3, 1]
+```
+
+When there is no list, say why. A view can then show the right message instead of an empty row.
+
+```ts
+const stateOf = (source: Source) => resolve({ ...picks, source }, snapshot).state;
+
+stateOf(q.provided("picks")); // "absent"
+stateOf(q.provided("picks", [], { state: "offline" })); // "offline"
+stateOf(q.provided("picks", [])); // "empty"
+```
+
+`absent` means no provider holds the source, `offline` and `error` that it could not answer, and
+`empty` that it answered with nothing.
+
+## Joins
+
+`union` takes one new item from each child in turn, so no child buries the others. `intersection`
+keeps the first child's items that every other child gave. `pick` gives a child its own sort and
+limit.
+
+```ts
+const mixed = resolve(
+  {
+    ...picks,
+    source: q.union([
+      q.provided("picks", [3, 1]),
+      q.pick(q.library(q.field("genres", "has", "history")), { limit: 5 }),
+    ]),
+  },
+  snapshot,
+);
+
+mixed.ids; // [3, 2, 1]
+mixed.from.get(2); // 1
+```
+
+`from` gives the position of the child each item came from, and `children` how each child came
+out. One that is offline does not empty the view: the others still give theirs.
+
+```ts
+const partly = resolve(
+  {
+    ...picks,
+    source: q.union([q.provided("picks", [], { state: "offline" }), q.library()]),
+  },
+  snapshot,
+);
+
+partly.ids; // [1, 2, 3]
+partly.children[0]?.state; // "offline"
+```
+
+## Policies
+
+A provider may list items the library does not hold, or count more than it sent. A policy says what
+to do, one choice at a time.
+
+```ts
+const strict = { membership: "library", total: "given" } as const;
+const given = q.provided("picks", [3, 1, 9], { policy: strict, total: 40 });
+const shown = resolve({ ...picks, source: given }, snapshot);
+
+shown.ids; // [3, 1]
+shown.total; // 40
+```
+
+| Choice | Says |
+|---|---|
+| `membership` | Whether an item the library does not hold stays |
+| `hidden` | Whether items the user hid stay |
+| `order` | Whether the view's sort applies or the provider's order holds |
+| `condition` | Whether the source's own condition is read |
+| `dedupe` | Which of the items that share a key stays |
+| `total` | Whether the total is counted, the provider's, or left out |
+| `slack` | How far past the limit a bounded resolution reads |
+| `failure` | Whether a source that failed still gives the items it carries |
+
+Several sources of one kind share a policy through a family: declare it in the request's `families`
+and name it in each source. A choice stated on the source wins over its family's.
+
+```ts
+const online = resolve(
+  {
+    ...picks,
+    source: q.provided("picks", [3, 1], { family: "online", state: "offline" }),
+    families: { online: { failure: "items" } },
+  },
+  snapshot,
+);
+
+online.ids; // [3, 1]
+online.state; // "ready"
+```
+
+With `failure: "items"`, the list from an earlier answer shows while the provider is offline.

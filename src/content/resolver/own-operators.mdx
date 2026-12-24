@@ -1,0 +1,78 @@
+---
+title: Operators of your own
+description: Add an operator the engine does not have, with examples it checks before it accepts it.
+order: 10
+---
+
+The [built-in operators](/resolver/operators/) cover most fields. For one they do not, such as a
+title that ends with a word, describe it and make an engine that knows it. The examples use the
+books of [Getting started](/resolver/getting-started/).
+
+```ts
+const { engine, diagnostics } = createEngine({
+  operators: [
+    {
+      name: "endsWith",
+      types: ["string"],
+      operand: "text",
+      summary: "Passes a text that ends with the operand, both folded.",
+      examples: [
+        { have: "Night Ferry", want: "ferry", gives: true },
+        { have: "Night Ferry", want: "night", gives: false },
+      ],
+      test: (have: string, want: string, { fold }) => fold(have).endsWith(fold(want)),
+    },
+  ],
+});
+if (!engine) throw new Error(diagnostics[0]?.code);
+```
+
+The engine calls `test` only with a known value of the field's type and an operand of the shape you
+named, so it needs no checks of its own. A cell that is not known answers unknown before it gets
+there. `fold` puts a text in the form the condition asks for, without case and, when asked, without
+marks.
+
+## Use it
+
+The engine offers every function that reads a condition. Call those, not the ones the package
+exports: an operator exists only in the engine made with it.
+
+```ts
+const ferries: Request = {
+  source: {
+    kind: "filter",
+    condition: { field: "title", operator: "endsWith", value: "Ferry" },
+  },
+  limit: 10,
+  viewId: "ferries",
+  seed: 1,
+  clock,
+};
+
+engine.resolve(ferries, snapshot).ids; // [3]
+resolve(ferries, snapshot).ids; // []
+```
+
+## When there is no engine
+
+`createEngine` never throws. It gives findings and no engine when a descriptor takes the name of a
+built-in one, repeats a name for a type, or has an example its own `test` does not give.
+
+```ts
+const wrong = createEngine({
+  operators: [
+    {
+      name: "endsWith",
+      types: ["string"],
+      operand: "text",
+      summary: "Passes a text that ends with the operand.",
+      examples: [{ have: "Night Ferry", want: "Night", gives: true }],
+      test: (have: string, want: string) => have.endsWith(want),
+    },
+  ],
+});
+
+wrong.diagnostics[0]?.code; // "operator.example"
+```
+
+The [Playground](/resolver/playground/) runs the built-in operators only.

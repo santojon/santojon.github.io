@@ -24,7 +24,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
         }
       </ul>
     </nav>
-    <button type="button" class="theme" data-theme-toggle hidden>Theme</button>
+    <div class="tools">
+      <button type="button" id="search-open" aria-keyshortcuts="/ Control+K Meta+K" hidden>Search</button>
+      <button type="button" data-theme-toggle hidden>Theme</button>
+    </div>
   </div>
 </header>
 
@@ -58,6 +61,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     flex-wrap: wrap;
   }
   nav a {
+    display: inline-block;
+    padding: 0.15rem 0;
     color: var(--muted);
     text-decoration: none;
   }
@@ -71,11 +76,15 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
       order: 3;
       flex-basis: 100%;
     }
-    .theme {
+    .tools {
       margin-left: auto;
     }
   }
-  .theme {
+  .tools {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .tools button {
     background: none;
     color: var(--text);
     border: 1px solid var(--border);

@@ -1,0 +1,102 @@
+---
+title: Stored conditions
+description: Let people build filters, keep them as JSON, say what each type means and check them before they run.
+order: 8
+---
+
+A filter a person builds outlives the code that made it. Keep only the type's name and the options
+they chose; what the type means stays in your code, as data. The examples use the schema and books
+of [Getting started](/resolver/getting-started/).
+
+## Say what a type means
+
+A definition is a condition whose values may come from the stored options.
+
+```ts
+const definitions: Definitions = {
+  filters: {
+    shortRead: {
+      condition: {
+        field: "pages",
+        operator: "lessThan",
+        value: { option: "maxPages", default: 300 },
+      },
+    },
+  },
+  sorts: {
+    shortest: { parts: [{ field: "pages", unknownAs: 100_000 }, { field: "title" }] },
+  },
+};
+```
+
+A book with no page count is unknown to `shortRead` and stays out. In `shortest` it counts as very
+long, so it goes last.
+
+## Store and run one
+
+```ts
+const stored = JSON.stringify({ filter: "shortRead", options: { maxPages: 250 } });
+
+const shortReads = (condition: Condition): Request => ({
+  source: { kind: "filter", condition },
+  sort: { keys: "shortest" },
+  definitions,
+  limit: 20,
+  viewId: "short-reads",
+  seed: 1,
+  clock,
+});
+
+resolve(shortReads(JSON.parse(stored)), snapshot).ids; // [1]
+```
+
+Changing the definition changes every view that stores the type, and no stored view has to be
+rewritten.
+
+## Pick between readings
+
+`cases` reads another condition for each value of an option, and `ifMissing` the one for an option
+that was never set.
+
+```ts
+const finished: FilterDefinition = {
+  condition: {
+    option: "show",
+    ifMissing: { field: "finished", operator: "equals", value: false },
+    cases: {
+      read: { field: "finished", operator: "equals", value: true },
+      all: { match: "all", conditions: [] },
+    },
+  },
+};
+```
+
+## Check it before it runs
+
+A stored condition may name a type a newer version of your app added, or a field you removed.
+`validateRequest` finds both and runs nothing.
+
+```ts
+const findings = validateRequest(shortReads({ filter: "longRead" }), schema);
+
+findings[0]?.code; // "filter.undefined"
+findings[0]?.path; // ["source", "condition", "filter"]
+```
+
+If you run it anyway, nothing widens: a type nothing defines gives no item, and the state says so.
+
+```ts
+const unknownType = resolve(shortReads({ filter: "longRead" }), snapshot);
+
+unknownType.state; // "absent"
+unknownType.absent; // ["condition longRead"]
+```
+
+For input you do not trust, such as a shared file, pass `limits` to `validateRequest` to cap how
+much it reads and how long a pattern may be.
+
+## A real catalog
+
+[`@open-gaming-tools/game-criteria`](https://open-gaming-tools.github.io/game-criteria/) is a set of
+such definitions for games: its [catalog](https://open-gaming-tools.github.io/game-criteria/) shows
+filter types, options and sort keys at full size.
