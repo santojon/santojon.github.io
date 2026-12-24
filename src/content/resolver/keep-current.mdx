@@ -31,7 +31,7 @@ It also lists the filter types, the sort keys, the provider orders and the parts
 ## When time changes the answer
 
 A condition on the clock changes with no change of data. `nextChange` gives the start of the hour at
-which the answer for an item changes, so one timer is enough.
+which the answer for one item changes.
 
 ```ts
 const evening = q.clock("hour", "within", [18, 23]);
@@ -39,6 +39,16 @@ const noon = { now: Date.UTC(2026, 11, 1, 12), offsetMinutes: 0 };
 
 const at = nextChange(evening, 1, snapshot, noon);
 at && new Date(at).toISOString(); // "2026-12-01T18:00:00.000Z"
+```
+
+A view holds many items, and each may change at its own time. Ask for every item of the snapshot,
+those left out of the view included, and resolve again at the earliest.
+
+```ts
+const times = [1, 2, 3].flatMap((id) => nextChange(evening, id, snapshot, noon) ?? []);
+const next = times.length > 0 ? Math.min(...times) : undefined; // one timer is enough
+
+next === at; // true
 ```
 
 It looks up to eight days ahead. `holdsUntil` tells the two empty cases apart: an answer that always
