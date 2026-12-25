@@ -4,8 +4,7 @@ import { TIME_LIMIT_MS } from "./runner";
 
 /** Why the current input shows no fresh result. */
 export type Problem =
-  | Exclude<Outcome, { kind: "result" }>
-  | Exclude<RunEnd, { kind: "done" } | { kind: "replaced" }>;
+  Exclude<Outcome, { kind: "result" }> | Exclude<RunEnd, { kind: "done" } | { kind: "replaced" }>;
 
 export function problemOf(end: Exclude<RunEnd, { kind: "replaced" }>): Problem | undefined {
   if (end.kind !== "done") return end;
