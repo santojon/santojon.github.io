@@ -1,7 +1,7 @@
 ---
 title: Troubleshooting
 description: An empty view, an item that is missing, an order that jumps. What to check, and the call that tells.
-order: 11
+order: 12
 ---
 
 ## The view is empty
@@ -46,6 +46,11 @@ converted, and conditions on that cell read unknown. If a whole field reads as u
 
 The seed changes with each call. Keep one seed for as long as the order should hold: see
 [Keep a view current](/resolver/keep-current/#a-random-order-that-holds).
+
+## The page stops while a view resolves
+
+The collection is large and `resolve` answers in one go. [Resolve it in
+parts](/resolver/in-parts/), or run it in a worker.
 
 ## A field name does not compile
 

@@ -1,0 +1,77 @@
+---
+title: Resolve in parts
+description: Resolve a large collection a part at a time, so the page can draw in between, and stop when the answer is no longer wanted.
+order: 10
+---
+
+`resolve` gives its answer in one go. Over many thousands of items that can hold up the page for
+longer than a frame. `resolveGradually` reads the same request a part at a time and ends with the
+same result. The examples use the schema, books and `q` of
+[Getting started](/resolver/getting-started/).
+
+## Read the parts
+
+Each `next()` reads about `size` items, 500 when you give none. The last one carries the result.
+
+```ts
+const unread = q.request({
+  source: q.library(q.field("finished", "equals", false)),
+  sort: q.sort("title"),
+  limit: 10,
+  viewId: "unread",
+  seed: 1,
+  clock,
+});
+
+const parts = resolveGradually(unread, snapshot, { size: 2 });
+let part = parts.next();
+while (!part.done) part = parts.next();
+
+part.value.revision === resolve(unread, snapshot).revision; // true
+```
+
+## Draw in between
+
+What happens between two parts is yours. This lets the browser draw and answer the user before it
+goes on:
+
+```ts
+const nextTurn = () => new Promise((done) => setTimeout(done));
+
+async function inParts(request: Request, signal?: AbortSignal) {
+  const parts = resolveGradually(request, snapshot!, { signal });
+  let part = parts.next();
+  while (!part.done) {
+    await nextTurn();
+    part = parts.next();
+  }
+  return part.value;
+}
+```
+
+A small collection fits in a part or two, so plain `resolve` is the simpler choice there. In a
+worker, where nothing is drawn, it is too.
+
+## Stop halfway
+
+Pass a `signal` when a newer request may replace this one. Once it is aborted, the next `next()`
+throws its reason and reads nothing more.
+
+```ts
+const typing = new AbortController();
+const stale = resolveGradually(unread, snapshot, { size: 1, signal: typing.signal });
+stale.next();
+typing.abort("replaced");
+
+const reasonOf = () => {
+  try {
+    stale.next();
+  } catch (reason) {
+    return reason;
+  }
+};
+reasonOf(); // "replaced"
+```
+
+An engine of your own, made with `createEngine`, has the same function with its own
+[operators](/resolver/own-operators/).
